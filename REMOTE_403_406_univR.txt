@@ -1,0 +1,38 @@
+#include <Arduino.h>
+#include <IRremoteESP8266.h>
+#include <IRsend.h>
+
+const uint16_t kIrLedPin = 4; // GPIO 4 (Transistor Base)
+IRsend irsend(kIrLedPin);
+
+// Universal remotes like the QD-U02B+ almost always use 38kHz
+const uint16_t kFrequency = 38;
+
+// Captured RAW data for ON (83 elements)
+uint16_t rawOn[83] = {9070, 4456, 594, 574, 566, 574, 566, 574, 566, 1660, 594, 572, 566, 574, 566, 572, 566, 572, 568, 1660, 592, 1660, 594, 574, 566, 1658, 596, 1658, 594, 574, 566, 572, 566, 574, 566, 574, 566, 572, 566, 572, 566, 1660, 594, 574, 566, 572, 566, 574, 566, 572, 568, 572, 566, 574, 566, 574, 566, 574, 566, 1660, 592, 574, 568, 572, 566, 574, 566, 572, 568, 572, 568, 1658, 592, 1662, 596, 572, 568, 572, 568, 572, 568, 568, 570};
+
+// Captured RAW data for OFF (83 elements)
+uint16_t rawOff[83] = {9072, 4456, 594, 572, 592, 548, 568, 572, 568, 572, 568, 572, 566, 574, 568, 572, 568, 572, 568, 1658, 594, 1660, 594, 572, 568, 1658, 594, 1658, 594, 572, 566, 572, 568, 572, 568, 572, 568, 572, 568, 572, 566, 1660, 594, 572, 566, 572, 566, 574, 566, 572, 566, 574, 568, 572, 566, 572, 566, 572, 566, 1660, 594, 572, 592, 548, 566, 572, 566, 574, 566, 572, 566, 1658, 594, 1660, 592, 574, 566, 572, 566, 572, 566, 570, 566};
+
+void setup() {
+  irsend.begin();
+  Serial.begin(115200);
+  Serial.println("Universal AC Control Ready. Type 'ON' or 'OFF'.");
+}
+
+void loop() {
+  if (Serial.available()) {
+    String command = Serial.readStringUntil('\n');
+    command.trim();
+    command.toUpperCase();
+
+    if (command == "ON") {
+      Serial.println("Sending Universal ON...");
+      irsend.sendRaw(rawOn, 83, kFrequency);
+    } 
+    else if (command == "OFF") {
+      Serial.println("Sending Universal OFF...");
+      irsend.sendRaw(rawOff, 83, kFrequency);
+    }
+  }
+}
